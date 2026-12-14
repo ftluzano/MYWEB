@@ -185,7 +185,7 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
   };
 
   return (
-    <section id="featured-systems" className="w-full max-w-4xl mx-auto py-1">
+    <section id="featured-systems" className="w-full max-w-5xl mx-auto py-1">
       {/* Interactive Project Globe */}
       <div
         className={`project-orbit-stage mb-4 ${isOrbitDragging ? 'is-dragging' : ''}`}
@@ -201,16 +201,6 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
         <div className="project-orbit-halo project-orbit-halo-one" />
         <div className="project-orbit-halo project-orbit-halo-two" />
         <div className="project-orbit-hint">DRAG TO ROTATE <span>•</span> CLICK TO SELECT</div>
-        <div className="project-orbit-core">
-          <div className="min-w-0">
-            <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-zinc-500">
-              {hasSelectedProject ? 'Selected System' : 'Featured System'}
-            </div>
-            <div className="text-sm sm:text-base font-gothic font-bold text-zinc-100 truncate">
-              {current.title}
-            </div>
-          </div>
-        </div>
         <div className="project-orbit-perspective">
           <div
             className={`project-orbit-ring ${isOrbitDragging ? 'is-dragging' : ''}`}
@@ -219,8 +209,8 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
             {projects.map((project, idx) => {
               const angle = idx * 137.508;
               const latitude = 1 - (2 * (idx + 0.5)) / projects.length;
-              const depth = 270 * Math.sqrt(1 - latitude * latitude);
-              const orbitY = -270 * latitude;
+              const depth = 300 * Math.sqrt(1 - latitude * latitude);
+              const orbitY = -300 * latitude;
               const isSelected = idx === currentIndex;
               return (
                 <button
