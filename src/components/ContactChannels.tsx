@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, Mail, Instagram, Facebook, Github, Copy, Check, Bot } from 'lucide-react';
+import { ExternalLink, Mail, Instagram, Facebook, Github, Copy, Check, Bot, Music2 } from 'lucide-react';
 import { SOCIAL_LINKS } from '../data/portfolioData';
 import { gothicAudio } from '../utils/audioEngine';
 
@@ -33,6 +33,13 @@ export const ContactChannels: React.FC = () => {
           accentBg: 'bg-pink-950/40 border-pink-800/40 text-pink-400',
           radialGlow: 'from-pink-600/25'
         };
+      case 'spotify':
+        return {
+          icon: <Music2 className="w-5 h-5 text-green-400" />,
+          glowClass: 'hover:shadow-[0_0_35px_rgba(29,185,84,0.35)] hover:border-green-500/60',
+          accentBg: 'bg-green-950/40 border-green-800/40 text-green-400',
+          radialGlow: 'from-green-600/25'
+        };
       case 'github':
         return {
           icon: <Github className="w-5 h-5 text-zinc-100" />,
@@ -65,9 +72,8 @@ export const ContactChannels: React.FC = () => {
   };
 
   return (
-    <div id="contact-channels" className="w-full max-w-4xl mx-auto mb-6">
-      {/* 3 Contact Info Cards with Realistic Lighting, Reflections, and Tactile Depth */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+    <div id="contact-channels" className="w-full max-w-7xl mx-auto mb-6">
+      <div className="grid grid-flow-col auto-cols-[minmax(185px,1fr)] gap-3.5 overflow-x-auto pb-2 no-scrollbar touch-pan-x xl:grid-flow-row xl:grid-cols-6 xl:overflow-visible">
         {SOCIAL_LINKS.map(item => {
           const brand = getBrandDetails(item.name);
           const isCopied = copiedHandle === item.name;

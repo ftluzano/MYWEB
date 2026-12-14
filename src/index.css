@@ -119,7 +119,8 @@
 
 .project-orbit-stage {
   position: relative;
-  height: 310px;
+  height: min(520px, 60vw);
+  min-height: 420px;
   overflow: hidden;
   border: 1px solid rgba(63, 63, 70, 0.7);
   border-radius: 1rem;
@@ -152,9 +153,10 @@
 
 .project-orbit-perspective {
   position: absolute;
-  inset: 8px 0 0;
-  perspective: 820px;
-  perspective-origin: 50% 48%;
+  z-index: 10;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
 }
 
 .project-orbit-ring {
@@ -191,10 +193,10 @@
 
 .project-orbit-card {
   position: absolute;
-  left: -66px;
-  top: -34px;
-  width: 132px;
-  min-height: 68px;
+  left: -75px;
+  top: -36px;
+  width: 150px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -249,10 +251,10 @@
 
 .project-orbit-core {
   position: absolute;
-  z-index: 20;
+  z-index: 2;
   left: 50%;
   top: 50%;
-  width: min(210px, 55%);
+  width: min(245px, 48%);
   min-height: 64px;
   transform: translate(-50%, -50%);
   display: flex;
@@ -287,8 +289,8 @@
   z-index: 5;
   left: 50%;
   top: 50%;
-  width: 380px;
-  height: 380px;
+  width: 490px;
+  height: 490px;
   transform: translate(-50%, -50%) rotateX(68deg);
   border: 1px solid rgba(185, 28, 28, 0.16);
   border-radius: 50%;
@@ -296,8 +298,8 @@
 }
 
 .project-orbit-halo-two {
-  width: 500px;
-  height: 500px;
+  width: 560px;
+  height: 560px;
   border-style: dashed;
   border-color: rgba(113, 113, 122, 0.11);
   animation: project-halo-turn 18s linear infinite;
@@ -318,14 +320,15 @@
 
 @media (max-width: 640px) {
   .project-orbit-stage {
-    height: 270px;
+    height: 390px;
+    min-height: 390px;
   }
 
   .project-orbit-card {
-    left: -52px;
-    top: -27px;
-    width: 104px;
-    min-height: 54px;
+    left: -55px;
+    top: -28px;
+    width: 110px;
+    min-height: 56px;
     padding: 7px;
   }
 
@@ -339,21 +342,21 @@
   }
 
   .project-orbit-ring {
-    --orbit-scale: 0.72;
+    --orbit-scale: 0.66;
   }
 
   .project-orbit-core {
-    width: 180px;
+    width: 190px;
   }
 
   .project-orbit-halo {
-    width: 260px;
-    height: 260px;
+    width: 350px;
+    height: 350px;
   }
 
   .project-orbit-halo-two {
-    width: 340px;
-    height: 340px;
+    width: 410px;
+    height: 410px;
   }
 }
 

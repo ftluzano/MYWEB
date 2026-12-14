@@ -243,6 +243,15 @@ export const SOCIAL_LINKS = [
     gothicLabel: 'The Nocturnal Gallery'
   },
   {
+    name: 'Spotify',
+    handle: 'Public playlists & profile',
+    url: 'https://open.spotify.com/user/31uecdbuh2nepi2jjriizqxex2wi?si=6fa70f1e0e9a4119',
+    icon: 'spotify',
+    description: 'Listen to my public playlists and music on Spotify.',
+    accent: '#1db954',
+    gothicLabel: 'The Soundtrack'
+  },
+  {
     name: 'GitHub',
     handle: '@ftluzano',
     url: 'https://github.com/ftluzano',

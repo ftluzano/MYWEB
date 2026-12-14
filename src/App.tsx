@@ -26,7 +26,7 @@ export function App() {
       <Navbar />
 
       {/* Main Content Area */}
-      <main className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center items-center py-6 sm:py-8">
+      <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-center items-center py-6 sm:py-8">
         
         {/* 3 Contact Socials at the top of 1st page with effect animations */}
         <ContactChannels />
