@@ -28,14 +28,16 @@ interface WebsiteShowcaseProps {
 }
 
 export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const featuredIndex = Math.max(0, projects.findIndex(project => project.id === 'quizzy'));
+  const featuredRotation = -featuredIndex * 137.508;
+  const [currentIndex, setCurrentIndex] = useState(featuredIndex);
   const [hasSelectedProject, setHasSelectedProject] = useState(false);
-  const [orbitRotation, setOrbitRotation] = useState(0);
+  const [orbitRotation, setOrbitRotation] = useState(featuredRotation);
   const [isOrbitDragging, setIsOrbitDragging] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
-  const orbitRotationRef = useRef(0);
+  const orbitRotationRef = useRef(featuredRotation);
   const orbitDragRef = useRef({ startX: 0, startRotation: 0, moved: false });
   const suppressOrbitClickRef = useRef(false);
 
@@ -207,10 +209,10 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
           )}
           <div className="min-w-0">
             <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-zinc-500">
-              {hasSelectedProject ? 'Selected System' : 'Project Universe'}
+              {hasSelectedProject ? 'Selected System' : 'Featured System'}
             </div>
             <div className="text-sm sm:text-base font-gothic font-bold text-zinc-100 truncate">
-              {hasSelectedProject ? current.title : `${projects.length} Digital Worlds`}
+              {current.title}
             </div>
           </div>
         </div>
@@ -222,9 +224,9 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
             {projects.map((project, idx) => {
               const angle = idx * 137.508;
               const latitude = 1 - (2 * (idx + 0.5)) / projects.length;
-              const depth = 230 * Math.sqrt(1 - latitude * latitude);
-              const orbitY = -230 * latitude;
-              const isSelected = hasSelectedProject && idx === currentIndex;
+              const depth = 270 * Math.sqrt(1 - latitude * latitude);
+              const orbitY = -270 * latitude;
+              const isSelected = idx === currentIndex;
               return (
                 <button
                   key={project.id}

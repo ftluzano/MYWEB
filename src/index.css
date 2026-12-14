@@ -119,8 +119,8 @@
 
 .project-orbit-stage {
   position: relative;
-  height: min(520px, 60vw);
-  min-height: 420px;
+  height: min(640px, 70vw);
+  min-height: 500px;
   overflow: hidden;
   border: 1px solid rgba(63, 63, 70, 0.7);
   border-radius: 1rem;
@@ -155,7 +155,7 @@
   position: absolute;
   z-index: 10;
   inset: 0;
-  perspective: 1100px;
+  perspective: 1250px;
   perspective-origin: 50% 50%;
 }
 
@@ -193,10 +193,10 @@
 
 .project-orbit-card {
   position: absolute;
-  left: -75px;
-  top: -36px;
-  width: 150px;
-  min-height: 72px;
+  left: -80px;
+  top: -38px;
+  width: 160px;
+  min-height: 76px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -289,8 +289,8 @@
   z-index: 5;
   left: 50%;
   top: 50%;
-  width: 490px;
-  height: 490px;
+  width: 580px;
+  height: 580px;
   transform: translate(-50%, -50%) rotateX(68deg);
   border: 1px solid rgba(185, 28, 28, 0.16);
   border-radius: 50%;
@@ -298,8 +298,8 @@
 }
 
 .project-orbit-halo-two {
-  width: 560px;
-  height: 560px;
+  width: 640px;
+  height: 640px;
   border-style: dashed;
   border-color: rgba(113, 113, 122, 0.11);
   animation: project-halo-turn 18s linear infinite;
@@ -320,15 +320,15 @@
 
 @media (max-width: 640px) {
   .project-orbit-stage {
-    height: 390px;
-    min-height: 390px;
+    height: 430px;
+    min-height: 430px;
   }
 
   .project-orbit-card {
-    left: -55px;
-    top: -28px;
-    width: 110px;
-    min-height: 56px;
+    left: -57px;
+    top: -29px;
+    width: 114px;
+    min-height: 58px;
     padding: 7px;
   }
 

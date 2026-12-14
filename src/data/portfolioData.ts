@@ -73,7 +73,7 @@ export const WEBSITES: ProjectWebsite[] = [
     id: 'quizzy',
     title: 'Quizzy',
     subtitle: 'Knowledge Crucible & Intellect Arena',
-    url: 'https://quizzyyyyy.vercel.app/',
+    url: 'https://dquizzy.me/',
     category: 'Knowledge & Quiz',
     crownTitle: 'Crown of Arcane Trials',
     crownType: 'arcane',
