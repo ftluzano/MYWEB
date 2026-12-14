@@ -150,13 +150,14 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
             {projects.map((project, idx) => {
               const angle = (360 / projects.length) * idx;
               const isSelected = idx === currentIndex;
+              const orbitY = [-58, -20, 18, 56, -48, -8, 30, -36, 8, 46, -12][idx] ?? 0;
               return (
                 <button
                   key={project.id}
                   type="button"
                   onClick={() => handleSelect(idx)}
                   className={`project-orbit-card ${isSelected ? 'is-active' : ''}`}
-                  style={{ transform: `rotateY(${angle}deg) translateZ(205px)` }}
+                  style={{ transform: `rotateY(${angle}deg) translateZ(210px) translateY(${orbitY}px)` }}
                   title={`View ${project.title}`}
                   aria-label={`View ${project.title}`}
                   aria-pressed={isSelected}
