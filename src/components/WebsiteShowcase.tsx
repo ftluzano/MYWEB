@@ -52,6 +52,7 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
   const inertiaFrameRef = useRef<number | null>(null);
   const previewTimerRef = useRef<number | null>(null);
   const wheelResetTimerRef = useRef<number | null>(null);
+  const settleWheelRotationRef = useRef<(() => void) | null>(null);
   const suppressOrbitClickRef = useRef(false);
 
   const current = projects[currentIndex] || projects[0];
@@ -97,6 +98,7 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
       wheelResetTimerRef.current = window.setTimeout(() => {
         wheelResetTimerRef.current = null;
         setIsOrbitInertial(false);
+        settleWheelRotationRef.current?.();
       }, 140);
     };
 
@@ -169,8 +171,13 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
     }
   };
 
+  settleWheelRotationRef.current = () => {
+    handleSelect(findNearestProjectIndex(orbitRotationRef.current), true);
+  };
+
   const handleOrbitPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return;
+    if (event.button !== 0 && event.button !== 1) return;
+    if (event.button === 1) event.preventDefault();
     if (wheelResetTimerRef.current !== null) {
       window.clearTimeout(wheelResetTimerRef.current);
       wheelResetTimerRef.current = null;
@@ -329,10 +336,13 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
       <div
         ref={orbitStageRef}
         className={`project-orbit-stage mb-4 ${isOrbitDragging ? 'is-dragging' : ''}`}
-        aria-label="Project orbit selector. Drag or scroll to rotate, or select a project card."
+        aria-label="Project orbit selector. Drag, middle-drag, or scroll to rotate, or select a project card."
         aria-roledescription="project carousel"
         tabIndex={0}
         onKeyDown={handleOrbitKeyDown}
+        onMouseDown={event => {
+          if (event.button === 1) event.preventDefault();
+        }}
         onPointerDown={handleOrbitPointerDown}
         onPointerMove={handleOrbitPointerMove}
         onPointerUp={handleOrbitPointerUp}
