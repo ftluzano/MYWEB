@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ProjectWebsite } from '../types';
 import {
   Copy,
@@ -34,23 +34,107 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
   const [hasSelectedProject, setHasSelectedProject] = useState(false);
   const [orbitRotation, setOrbitRotation] = useState(featuredRotation);
   const [isOrbitDragging, setIsOrbitDragging] = useState(false);
+  const [isOrbitInertial, setIsOrbitInertial] = useState(false);
+  const [flyingProjectId, setFlyingProjectId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
   const orbitRotationRef = useRef(featuredRotation);
-  const orbitDragRef = useRef({ startX: 0, startRotation: 0, moved: false });
+  const orbitDragRef = useRef({
+    startX: 0,
+    startRotation: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocity: 0,
+    moved: false
+  });
+  const orbitStageRef = useRef<HTMLDivElement | null>(null);
+  const inertiaFrameRef = useRef<number | null>(null);
+  const previewTimerRef = useRef<number | null>(null);
+  const wheelResetTimerRef = useRef<number | null>(null);
   const suppressOrbitClickRef = useRef(false);
 
   const current = projects[currentIndex] || projects[0];
+
+  useEffect(() => () => {
+    if (inertiaFrameRef.current !== null) cancelAnimationFrame(inertiaFrameRef.current);
+    if (previewTimerRef.current !== null) window.clearTimeout(previewTimerRef.current);
+    if (wheelResetTimerRef.current !== null) window.clearTimeout(wheelResetTimerRef.current);
+  }, []);
 
   const updateOrbitRotation = (rotation: number) => {
     orbitRotationRef.current = rotation;
     setOrbitRotation(rotation);
   };
 
-  const handleSelect = (idx: number) => {
-    const isOpeningProject = !hasSelectedProject;
-    setHasSelectedProject(true);
+  useEffect(() => {
+    const stage = orbitStageRef.current;
+    if (!stage) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      event.preventDefault();
+
+      if (inertiaFrameRef.current !== null) {
+        cancelAnimationFrame(inertiaFrameRef.current);
+        inertiaFrameRef.current = null;
+      }
+
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? stage.clientHeight
+          : 1;
+      const wheelDelta = (event.deltaY || event.deltaX) * unit;
+      const cappedDelta = Math.max(-120, Math.min(120, wheelDelta));
+      if (cappedDelta === 0) return;
+
+      setIsOrbitInertial(true);
+      updateOrbitRotation(orbitRotationRef.current + cappedDelta * 0.75);
+
+      if (wheelResetTimerRef.current !== null) {
+        window.clearTimeout(wheelResetTimerRef.current);
+      }
+      wheelResetTimerRef.current = window.setTimeout(() => {
+        wheelResetTimerRef.current = null;
+        setIsOrbitInertial(false);
+      }, 140);
+    };
+
+    stage.addEventListener('wheel', handleWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', handleWheel);
+  }, []);
+
+  const findNearestProjectIndex = (rotation: number) => {
+    return projects.reduce((nearest, _, idx) => {
+      const distance = Math.abs(
+        ((idx * 137.508 + rotation + 180) % 360 + 360) % 360 - 180
+      );
+      const nearestDistance = Math.abs(
+        ((nearest * 137.508 + rotation + 180) % 360 + 360) % 360 - 180
+      );
+      return distance < nearestDistance ? idx : nearest;
+    }, 0);
+  };
+
+  const handleSelect = (idx: number, animateFromGlobe = false) => {
+    const project = projects[idx];
+    if (!project) return;
+
+    if (wheelResetTimerRef.current !== null) {
+      window.clearTimeout(wheelResetTimerRef.current);
+      wheelResetTimerRef.current = null;
+    }
+
+    if (inertiaFrameRef.current !== null) {
+      cancelAnimationFrame(inertiaFrameRef.current);
+      inertiaFrameRef.current = null;
+    }
+    setIsOrbitInertial(false);
+
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
 
     if (projects.length > 0) {
       const target = -(idx * 137.508);
@@ -58,19 +142,45 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
       updateOrbitRotation(nearestTarget);
     }
 
-    if (idx !== currentIndex || isOpeningProject) {
-      setIsLoading(true);
-      setIframeKey(prev => prev + 1);
-    }
-
     if (idx !== currentIndex) {
       setCurrentIndex(idx);
       gothicAudio.playWarriorLinkSound();
+    }
+
+    const shouldAnimate = animateFromGlobe && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (shouldAnimate) {
+      setHasSelectedProject(false);
+      setFlyingProjectId(project.id);
+      previewTimerRef.current = window.setTimeout(() => {
+        previewTimerRef.current = null;
+        setFlyingProjectId(null);
+        setHasSelectedProject(true);
+        setIsLoading(true);
+        setIframeKey(prev => prev + 1);
+      }, 650);
+    } else {
+      setFlyingProjectId(null);
+      const shouldReload = idx !== currentIndex || !hasSelectedProject;
+      setHasSelectedProject(true);
+      if (shouldReload) {
+        setIsLoading(true);
+        setIframeKey(prev => prev + 1);
+      }
     }
   };
 
   const handleOrbitPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
+    if (wheelResetTimerRef.current !== null) {
+      window.clearTimeout(wheelResetTimerRef.current);
+      wheelResetTimerRef.current = null;
+    }
+    if (inertiaFrameRef.current !== null) {
+      cancelAnimationFrame(inertiaFrameRef.current);
+      inertiaFrameRef.current = null;
+    }
+    setIsOrbitInertial(false);
+
     const target = event.target instanceof HTMLElement
       ? event.target.closest<HTMLElement>('button') ?? event.currentTarget
       : event.currentTarget;
@@ -78,6 +188,9 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
     orbitDragRef.current = {
       startX: event.clientX,
       startRotation: orbitRotationRef.current,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
       moved: false
     };
     setIsOrbitDragging(true);
@@ -85,33 +198,59 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
 
   const handleOrbitPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!isOrbitDragging) return;
-    const deltaX = event.clientX - orbitDragRef.current.startX;
-    if (Math.abs(deltaX) > 4) orbitDragRef.current.moved = true;
-    if (orbitDragRef.current.moved) {
-      updateOrbitRotation(orbitDragRef.current.startRotation + deltaX * 0.55);
+    const drag = orbitDragRef.current;
+    const now = performance.now();
+    const deltaX = event.clientX - drag.startX;
+    const stepX = event.clientX - drag.lastX;
+    const elapsed = Math.max(1, now - drag.lastTime);
+    if (Math.abs(deltaX) > 4) drag.moved = true;
+    if (drag.moved) {
+      updateOrbitRotation(drag.startRotation + deltaX * 0.55);
+      drag.velocity = Math.max(-0.45, Math.min(0.45, (stepX * 0.55) / elapsed));
     }
+    drag.lastX = event.clientX;
+    drag.lastTime = now;
   };
 
   const handleOrbitPointerUp = () => {
     if (!isOrbitDragging) return;
     setIsOrbitDragging(false);
 
-    if (orbitDragRef.current.moved && projects.length > 0) {
-      suppressOrbitClickRef.current = true;
-      const nearestIndex = projects.reduce((nearest, _, idx) => {
-        const distance = Math.abs(
-          ((idx * 137.508 + orbitRotationRef.current + 180) % 360 + 360) % 360 - 180
-        );
-        const nearestDistance = Math.abs(
-          ((nearest * 137.508 + orbitRotationRef.current + 180) % 360 + 360) % 360 - 180
-        );
-        return distance < nearestDistance ? idx : nearest;
-      }, 0);
-      handleSelect(nearestIndex);
-      window.setTimeout(() => {
-        suppressOrbitClickRef.current = false;
-      }, 0);
+    if (!orbitDragRef.current.moved || projects.length === 0) return;
+
+    suppressOrbitClickRef.current = true;
+    window.setTimeout(() => {
+      suppressOrbitClickRef.current = false;
+    }, 0);
+
+    const settleOnNearestProject = () => {
+      setIsOrbitInertial(false);
+      inertiaFrameRef.current = null;
+      handleSelect(findNearestProjectIndex(orbitRotationRef.current), true);
+    };
+
+    let velocity = orbitDragRef.current.velocity;
+    if (Math.abs(velocity) < 0.01 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      settleOnNearestProject();
+      return;
     }
+
+    setIsOrbitInertial(true);
+    let lastFrame = performance.now();
+    const animateInertia = (now: number) => {
+      const elapsed = Math.min(now - lastFrame, 50);
+      lastFrame = now;
+      updateOrbitRotation(orbitRotationRef.current + velocity * elapsed);
+      velocity *= Math.pow(0.94, elapsed / 16.67);
+
+      if (Math.abs(velocity) < 0.01) {
+        settleOnNearestProject();
+        return;
+      }
+
+      inertiaFrameRef.current = requestAnimationFrame(animateInertia);
+    };
+    inertiaFrameRef.current = requestAnimationFrame(animateInertia);
   };
 
   const handleOrbitCardClick = (idx: number) => {
@@ -119,16 +258,16 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
       suppressOrbitClickRef.current = false;
       return;
     }
-    handleSelect(idx);
+    handleSelect(idx, true);
   };
 
   const handleOrbitKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      handlePrev();
+      handleSelect((currentIndex - 1 + projects.length) % projects.length, true);
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
-      handleNext();
+      handleSelect((currentIndex + 1) % projects.length, true);
     }
   };
 
@@ -188,8 +327,9 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
     <section id="featured-systems" className="w-full max-w-5xl mx-auto py-1">
       {/* Interactive Project Globe */}
       <div
+        ref={orbitStageRef}
         className={`project-orbit-stage mb-4 ${isOrbitDragging ? 'is-dragging' : ''}`}
-        aria-label="Project orbit selector. Drag to rotate, or select a project card."
+        aria-label="Project orbit selector. Drag or scroll to rotate, or select a project card."
         aria-roledescription="project carousel"
         tabIndex={0}
         onKeyDown={handleOrbitKeyDown}
@@ -202,7 +342,7 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
         <div className="project-orbit-halo project-orbit-halo-two" />
         <div className="project-orbit-perspective">
           <div
-            className={`project-orbit-ring ${isOrbitDragging ? 'is-dragging' : ''}`}
+            className={`project-orbit-ring ${isOrbitDragging || isOrbitInertial ? 'is-dragging' : ''}`}
             style={{ transform: `rotateX(-11deg) rotateY(${orbitRotation}deg) scale(var(--orbit-scale, 1))` }}
           >
             {projects.map((project, idx) => {
@@ -211,13 +351,21 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
               const depth = 300 * Math.sqrt(1 - latitude * latitude);
               const orbitY = -300 * latitude;
               const isSelected = idx === currentIndex;
+              const facingCamera = Math.max(0, Math.cos((angle + orbitRotation) * Math.PI / 180));
+              const cardScale = 0.82 + facingCamera * 0.22;
+              const transform = `rotateY(${angle}deg) translateY(${orbitY}px) translateZ(${depth}px) scale(${cardScale})`;
+              const isInPreview = hasSelectedProject && isSelected;
               return (
                 <button
                   key={project.id}
                   type="button"
                   onClick={() => handleOrbitCardClick(idx)}
-                  className={`project-orbit-card ${isSelected ? 'is-active' : ''}`}
-                  style={{ transform: `rotateY(${angle}deg) translateY(${orbitY}px) translateZ(${depth}px)` }}
+                  className={`project-orbit-card ${isSelected ? 'is-active' : ''} ${flyingProjectId === project.id ? 'is-flying' : ''} ${isInPreview ? 'is-in-preview' : ''}`}
+                  style={{
+                    transform,
+                    opacity: isInPreview ? 0 : 0.2 + facingCamera * 0.8,
+                    filter: `brightness(${0.55 + facingCamera * 0.6})`
+                  }}
                   title={`View ${project.title}`}
                   aria-label={`View ${project.title}`}
                   aria-pressed={isSelected}

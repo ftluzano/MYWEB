@@ -191,9 +191,38 @@
   backface-visibility: hidden;
   cursor: pointer;
   transition:
+    opacity 180ms ease,
     border-color 180ms ease,
     box-shadow 180ms ease,
     filter 180ms ease;
+}
+
+.project-orbit-ring.is-dragging .project-orbit-card {
+  transition: none;
+}
+
+.project-orbit-card.is-in-preview {
+  pointer-events: none;
+}
+
+.project-orbit-card.is-flying {
+  z-index: 20;
+  pointer-events: none;
+  animation: project-card-fly 650ms cubic-bezier(0.18, 0.72, 0.25, 1) forwards;
+}
+
+@keyframes project-card-fly {
+  from {
+    translate: 0 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    translate: 0 0 760px;
+    scale: 2.4;
+    opacity: 0;
+    filter: brightness(1.7);
+  }
 }
 
 .project-orbit-card:hover,
