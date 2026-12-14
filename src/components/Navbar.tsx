@@ -1,6 +1,4 @@
 import React from 'react';
-import kyleLogo from '../assets/images/kyle_stairs_portrait_1789984379217.jpg';
-
 export const Navbar: React.FC = () => {
   return (
     <header className="mt-2 w-full bg-[#08080c]/40 backdrop-blur-sm border-b border-red-950/40 py-2 sm:py-2.5 pt-safe select-none sticky top-2 z-50">
@@ -10,7 +8,7 @@ export const Navbar: React.FC = () => {
           {/* Logo container styled like AI Studio top app logo */}
           <div className="relative w-9 h-9 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-black border border-red-700/80 shadow-[0_0_16px_rgba(220,38,38,0.45)] group-hover:border-red-500 group-hover:shadow-[0_0_24px_rgba(239,68,68,0.7)] transition-all shrink-0">
             <img
-              src={kyleLogo}
+              src="/assets/kyle_ig_preview.jpg"
               alt="KYLE DOMAIN Logo"
               className="w-full h-full object-cover object-[center_24%] group-hover:scale-110 transition-transform duration-300"
             />

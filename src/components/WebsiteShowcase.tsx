@@ -125,7 +125,57 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
         })}
       </div>
 
-      {/* 2. Fixed Proportion Project Board */}
+      {/* 2. Kinetic Project Orbit */}
+      <div className="project-orbit-stage mb-4" aria-label="Project orbit selector">
+        <div className="project-orbit-halo project-orbit-halo-one" />
+        <div className="project-orbit-halo project-orbit-halo-two" />
+        <div className="project-orbit-core">
+          <div
+            className="project-orbit-core-icon"
+            style={{ color: current.accentColor }}
+          >
+            {getProjectIcon(current.id, 'w-5 h-5')}
+          </div>
+          <div className="min-w-0">
+            <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-zinc-500">
+              Active System
+            </div>
+            <div className="text-sm sm:text-base font-gothic font-bold text-zinc-100 truncate">
+              {current.title}
+            </div>
+          </div>
+        </div>
+        <div className="project-orbit-perspective">
+          <div className="project-orbit-ring">
+            {projects.map((project, idx) => {
+              const angle = (360 / projects.length) * idx;
+              const isSelected = idx === currentIndex;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => handleSelect(idx)}
+                  className={`project-orbit-card ${isSelected ? 'is-active' : ''}`}
+                  style={{ transform: `rotateY(${angle}deg) translateZ(205px)` }}
+                  title={`View ${project.title}`}
+                  aria-label={`View ${project.title}`}
+                  aria-pressed={isSelected}
+                >
+                  <span
+                    className="project-orbit-card-icon"
+                    style={{ color: project.accentColor }}
+                  >
+                    {getProjectIcon(project.id, 'w-4 h-4')}
+                  </span>
+                  <span className="project-orbit-card-title">{project.title}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Fixed Proportion Project Board */}
       <div className="bg-[#0b0b11]/95 border border-zinc-800/80 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.85)] overflow-hidden">
         {/* Top Control Bar & Status */}
         <div className="bg-[#0f0f18] px-3.5 sm:px-6 py-2.5 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2.5">
