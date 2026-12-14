@@ -187,6 +187,40 @@ export const WEBSITES: ProjectWebsite[] = [
     status: 'Live & Operational',
     accentColor: '#7c3aed',
     sigil: '◈'
+  },
+  {
+    id: 'we-love-ranters',
+    title: 'We Love Ranters',
+    subtitle: 'Community Website',
+    url: 'https://weloveranters.me/',
+    category: 'Community',
+    crownTitle: 'Crown of Open Voices',
+    crownType: 'crimson',
+    tagline: 'A dedicated online home for We Love Ranters.',
+    description: 'Visit the We Love Ranters website at weloveranters.me.',
+    journalEntry: 'Entry 098: We Love Ranters joins the portfolio as a live website.',
+    technologies: ['Web Application'],
+    features: ['Live website'],
+    status: 'Live & Operational',
+    accentColor: '#e11d48',
+    sigil: '✦'
+  },
+  {
+    id: 'ptc-services',
+    title: 'PTC Services',
+    subtitle: 'Services Website',
+    url: 'https://ptcservices.me/',
+    category: 'Services',
+    crownTitle: 'Crown of Service',
+    crownType: 'obsidian',
+    tagline: 'A dedicated online home for PTC Services.',
+    description: 'Visit PTC Services at ptcservices.me.',
+    journalEntry: 'Entry 099: PTC Services joins the portfolio as a live website.',
+    technologies: ['Web Application'],
+    features: ['Live website'],
+    status: 'Live & Operational',
+    accentColor: '#0ea5e9',
+    sigil: '✦'
   }
 ];
 

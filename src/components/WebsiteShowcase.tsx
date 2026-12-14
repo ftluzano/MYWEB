@@ -202,11 +202,6 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
         <div className="project-orbit-halo project-orbit-halo-two" />
         <div className="project-orbit-hint">DRAG TO ROTATE <span>•</span> CLICK TO SELECT</div>
         <div className="project-orbit-core">
-          {hasSelectedProject && (
-            <div className="project-orbit-core-icon" style={{ color: current.accentColor }}>
-              {getProjectIcon(current.id, 'w-5 h-5')}
-            </div>
-          )}
           <div className="min-w-0">
             <div className="text-[9px] font-mono uppercase tracking-[0.18em] text-zinc-500">
               {hasSelectedProject ? 'Selected System' : 'Featured System'}
@@ -238,12 +233,6 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
                   aria-label={`View ${project.title}`}
                   aria-pressed={isSelected}
                 >
-                  <span
-                    className="project-orbit-card-icon"
-                    style={{ color: project.accentColor }}
-                  >
-                    {getProjectIcon(project.id, 'w-4 h-4')}
-                  </span>
                   <span className="project-orbit-card-title">{project.title}</span>
                 </button>
               );
@@ -254,26 +243,9 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
 
       {hasSelectedProject && (
       <div className="bg-[#0b0b11]/95 border border-zinc-800/80 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.85)] overflow-hidden">
-        {/* Top Control Bar & Status */}
+        {/* Top Control Bar */}
         <div className="bg-[#0f0f18] px-3.5 sm:px-6 py-2.5 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2.5">
-          {/* Status & Identity */}
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-emerald-950/70 text-emerald-400 border border-emerald-800/60 shadow-[0_0_10px_rgba(16,185,129,0.15)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              {current.status}
-            </span>
-
-            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-              {current.category}
-            </span>
-
-            <span className="hidden sm:inline text-zinc-700">•</span>
-            <span className="hidden sm:inline text-[10px] font-mono text-zinc-400">
-              System 0{currentIndex + 1} of {String(projects.length).padStart(2, '0')}
-            </span>
-          </div>
-
-          {/* Quick Actions */}
+          {/* Project Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 ml-auto sm:ml-0">
             <button
               onClick={() => setHasSelectedProject(false)}
@@ -302,13 +274,15 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
               )}
             </button>
 
-            <button
-              onClick={handleReload}
-              className="flex items-center justify-center p-2 min-h-[36px] min-w-[36px] rounded-lg bg-[#14141e] hover:bg-[#1a1a26] border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95"
-              title="Reload live screen"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-zinc-400 ${isLoading ? 'animate-spin text-red-400' : ''}`} />
-            </button>
+            {current.id !== 'quizzy' && (
+              <button
+                onClick={handleReload}
+                className="flex items-center justify-center p-2 min-h-[36px] min-w-[36px] rounded-lg bg-[#14141e] hover:bg-[#1a1a26] border border-zinc-800 text-xs font-mono text-zinc-300 hover:text-white transition-colors cursor-pointer active:scale-95"
+                title="Reload live screen"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-zinc-400 ${isLoading ? 'animate-spin text-red-400' : ''}`} />
+              </button>
+            )}
 
             <a
               href={current.url}
@@ -376,26 +350,48 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
 
             {/* Live Screen Frame Viewport */}
             <div className="relative w-full h-[280px] sm:h-[350px] md:h-[390px] bg-[#050508]">
-              {/* Sleek Loading Overlay while the website initializes */}
-              {isLoading && (
-                <div className="absolute inset-0 z-10 bg-[#07070b]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-2.5 text-zinc-400 p-4 text-center">
-                  <div className="w-6 h-6 border-2 border-red-900 border-t-red-500 rounded-full animate-spin" />
-                  <span className="text-[11px] font-mono tracking-wider text-zinc-300">
-                    CONNECTING TO {current.title.toUpperCase()}...
-                  </span>
+              {current.id === 'quizzy' ? (
+                <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
+                  <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-800/50 text-amber-400">
+                    {getProjectIcon(current.id, 'w-6 h-6')}
+                  </div>
+                  <p className="max-w-md text-sm text-zinc-300">
+                    Quizzy does not allow its site to be embedded here. Open it directly to use the website.
+                  </p>
+                  <a
+                    href={current.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => gothicAudio.playWarriorLinkSound()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-950/70 hover:bg-amber-900 border border-amber-700/70 text-sm font-semibold text-amber-100 transition-colors"
+                  >
+                    Open Quizzy
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
                 </div>
-              )}
+              ) : (
+                <>
+                  {isLoading && (
+                    <div className="absolute inset-0 z-10 bg-[#07070b]/90 backdrop-blur-sm flex flex-col items-center justify-center gap-2.5 text-zinc-400 p-4 text-center">
+                      <div className="w-6 h-6 border-2 border-red-900 border-t-red-500 rounded-full animate-spin" />
+                      <span className="text-[11px] font-mono tracking-wider text-zinc-300">
+                        CONNECTING TO {current.title.toUpperCase()}...
+                      </span>
+                    </div>
+                  )}
 
-              <iframe
-                key={`${current.id}-${iframeKey}`}
-                src={current.url}
-                title={current.title}
-                className="w-full h-full border-0 bg-[#050508]"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                loading="eager"
-                onLoad={() => setIsLoading(false)}
-              />
+                  <iframe
+                    key={`${current.id}-${iframeKey}`}
+                    src={current.url}
+                    title={current.title}
+                    className="w-full h-full border-0 bg-[#050508]"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    loading="eager"
+                    onLoad={() => setIsLoading(false)}
+                  />
+                </>
+              )}
             </div>
           </div>
 

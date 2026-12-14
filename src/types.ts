@@ -3,7 +3,7 @@ export interface ProjectWebsite {
   title: string;
   subtitle: string;
   url: string;
-  category: 'AI Platform' | 'Community' | 'Emotional AI' | 'Knowledge & Quiz' | 'Autonomous AI' | 'Campus Systems' | 'Realtime Game';
+  category: 'AI Platform' | 'Community' | 'Emotional AI' | 'Knowledge & Quiz' | 'Autonomous AI' | 'Campus Systems' | 'Realtime Game' | 'Services';
   crownTitle: string;
   crownType: 'obsidian' | 'crimson' | 'void' | 'arcane' | 'solar';
   tagline: string;
