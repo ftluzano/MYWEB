@@ -200,7 +200,6 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
       >
         <div className="project-orbit-halo project-orbit-halo-one" />
         <div className="project-orbit-halo project-orbit-halo-two" />
-        <div className="project-orbit-hint">DRAG TO ROTATE <span>•</span> CLICK TO SELECT</div>
         <div className="project-orbit-perspective">
           <div
             className={`project-orbit-ring ${isOrbitDragging ? 'is-dragging' : ''}`}

@@ -173,24 +173,6 @@
   transition: none;
 }
 
-.project-orbit-hint {
-  position: absolute;
-  z-index: 25;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  color: #71717a;
-  font: 9px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.16em;
-  pointer-events: none;
-}
-
-.project-orbit-hint span {
-  color: #b91c1c;
-  padding: 0 4px;
-}
-
 .project-orbit-card {
   position: absolute;
   left: -85px;
