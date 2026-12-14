@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ProjectWebsite } from '../types';
 import {
   Copy,
@@ -29,18 +29,99 @@ interface WebsiteShowcaseProps {
 
 export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [orbitRotation, setOrbitRotation] = useState(0);
+  const [isOrbitDragging, setIsOrbitDragging] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [iframeKey, setIframeKey] = useState(0);
+  const orbitRotationRef = useRef(0);
+  const orbitDragRef = useRef({ startX: 0, startRotation: 0, moved: false });
+  const suppressOrbitClickRef = useRef(false);
 
   const current = projects[currentIndex] || projects[0];
 
+  const updateOrbitRotation = (rotation: number) => {
+    orbitRotationRef.current = rotation;
+    setOrbitRotation(rotation);
+  };
+
   const handleSelect = (idx: number) => {
+    if (projects.length > 0) {
+      const step = 360 / projects.length;
+      const target = -step * idx;
+      const nearestTarget = target + 360 * Math.round((orbitRotationRef.current - target) / 360);
+      updateOrbitRotation(nearestTarget);
+    }
+
     if (idx !== currentIndex) {
       setCurrentIndex(idx);
       setIsLoading(true);
       setIframeKey(prev => prev + 1);
       gothicAudio.playWarriorLinkSound();
+    }
+  };
+
+  const handleOrbitPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return;
+    const target = event.target instanceof HTMLElement
+      ? event.target.closest<HTMLElement>('button') ?? event.currentTarget
+      : event.currentTarget;
+    target.setPointerCapture(event.pointerId);
+    orbitDragRef.current = {
+      startX: event.clientX,
+      startRotation: orbitRotationRef.current,
+      moved: false
+    };
+    setIsOrbitDragging(true);
+  };
+
+  const handleOrbitPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isOrbitDragging) return;
+    const deltaX = event.clientX - orbitDragRef.current.startX;
+    if (Math.abs(deltaX) > 4) orbitDragRef.current.moved = true;
+    if (orbitDragRef.current.moved) {
+      updateOrbitRotation(orbitDragRef.current.startRotation + deltaX * 0.55);
+    }
+  };
+
+  const handleOrbitPointerUp = () => {
+    if (!isOrbitDragging) return;
+    setIsOrbitDragging(false);
+
+    if (orbitDragRef.current.moved && projects.length > 0) {
+      suppressOrbitClickRef.current = true;
+      const step = 360 / projects.length;
+      const nearestIndex = projects.reduce((nearest, _, idx) => {
+        const distance = Math.abs(
+          ((idx * step + orbitRotationRef.current + 180) % 360 + 360) % 360 - 180
+        );
+        const nearestDistance = Math.abs(
+          ((nearest * step + orbitRotationRef.current + 180) % 360 + 360) % 360 - 180
+        );
+        return distance < nearestDistance ? idx : nearest;
+      }, 0);
+      handleSelect(nearestIndex);
+      window.setTimeout(() => {
+        suppressOrbitClickRef.current = false;
+      }, 0);
+    }
+  };
+
+  const handleOrbitCardClick = (idx: number) => {
+    if (suppressOrbitClickRef.current) {
+      suppressOrbitClickRef.current = false;
+      return;
+    }
+    handleSelect(idx);
+  };
+
+  const handleOrbitKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      handlePrev();
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      handleNext();
     }
   };
 
@@ -126,9 +207,20 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
       </div>
 
       {/* 2. Kinetic Project Orbit */}
-      <div className="project-orbit-stage mb-4" aria-label="Project orbit selector">
+      <div
+        className={`project-orbit-stage mb-4 ${isOrbitDragging ? 'is-dragging' : ''}`}
+        aria-label="Project orbit selector. Drag to rotate, or select a project card."
+        aria-roledescription="project carousel"
+        tabIndex={0}
+        onKeyDown={handleOrbitKeyDown}
+        onPointerDown={handleOrbitPointerDown}
+        onPointerMove={handleOrbitPointerMove}
+        onPointerUp={handleOrbitPointerUp}
+        onPointerCancel={handleOrbitPointerUp}
+      >
         <div className="project-orbit-halo project-orbit-halo-one" />
         <div className="project-orbit-halo project-orbit-halo-two" />
+        <div className="project-orbit-hint">DRAG TO ROTATE <span>•</span> CLICK TO SELECT</div>
         <div className="project-orbit-core">
           <div
             className="project-orbit-core-icon"
@@ -146,7 +238,10 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
           </div>
         </div>
         <div className="project-orbit-perspective">
-          <div className="project-orbit-ring">
+          <div
+            className={`project-orbit-ring ${isOrbitDragging ? 'is-dragging' : ''}`}
+            style={{ transform: `rotateX(-11deg) rotateY(${orbitRotation}deg) scale(var(--orbit-scale, 1))` }}
+          >
             {projects.map((project, idx) => {
               const angle = (360 / projects.length) * idx;
               const isSelected = idx === currentIndex;
@@ -155,7 +250,7 @@ export const WebsiteShowcase: React.FC<WebsiteShowcaseProps> = ({ projects }) =>
                 <button
                   key={project.id}
                   type="button"
-                  onClick={() => handleSelect(idx)}
+                  onClick={() => handleOrbitCardClick(idx)}
                   className={`project-orbit-card ${isSelected ? 'is-active' : ''}`}
                   style={{ transform: `rotateY(${angle}deg) translateZ(210px) translateY(${orbitY}px)` }}
                   title={`View ${project.title}`}
